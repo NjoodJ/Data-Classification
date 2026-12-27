@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/banner.png" width="100%"></p>
+
 # Data Annotation & Classification with Tortus
 
 Labeling movie reviews by hand inside a Jupyter notebook with **Tortus**, then training a sentiment classifier on the labels you created.
