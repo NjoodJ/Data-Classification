@@ -42,12 +42,15 @@ Data-Classification/
 │
 ├── Data Classification with Tortus.ipynb
 ├── train_classifier.py
+├── label_budget.py
 ├── requirements.txt
 ├── README.md
 │
 └── data/
     ├── IMDB Dataset.csv      (download, not stored in the repo)
     └── labeled_data.csv      (created by the notebook)
+examples/
+    └── names-by-nationality.csv   (demo data for label_budget.py)
 ```
 
 ---
@@ -84,6 +87,35 @@ It also fixes a label typo from the annotation session (`positve` → `positive`
 
 ```bash
 python train_classifier.py --labels data/labeled_data.csv
+```
+
+---
+
+## How many labels do you need?
+
+`label_budget.py` answers the question this project raised: with a fixed annotation budget, how accurate can a model get, and does choosing *which* rows to label help?
+
+It compares **random labeling** with **active labeling**: after each batch of 20 labels, the model picks the rows it is least sure about (smallest margin between its top two classes), and those are labeled next. The demo runs on a bundled names → nationality dataset (8 classes, 2,710 rows in the labeling pool, a fixed 25% test set, 5 random seeds). Any CSV with a text column and a label column works.
+
+| Labels | Random | Active |
+|--------|--------|--------|
+| 20 | 0.204 | 0.204 |
+| 80 | 0.379 | 0.385 |
+| 160 | 0.452 | **0.474** |
+| 200 | 0.477 | **0.507** |
+| 400 | 0.563 | **0.580** |
+| 600 | 0.597 | **0.608** |
+| All 2,710 | 0.704 | 0.704 |
+
+<p align="center"><img src="assets/label_budget.png" width="600"></p>
+
+**Reading it:**
+- Active labeling beats random labeling at every budget past the first batch, and reaches random's 200-label accuracy with about 160 labels: roughly **20% less annotation** for the same result.
+- 200 labels reach 0.48–0.51 test accuracy against 0.70 with every label. That is the same gap the LSTM above ran into: small label sets cap any model, and choosing rows well narrows the gap without closing it.
+
+```bash
+python label_budget.py
+python label_budget.py --data data/labeled_data.csv --text-col review --label-col label --analyzer word
 ```
 
 ---
