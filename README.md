@@ -18,6 +18,21 @@ Tortus is an annotation tool, not a modeling library: it produces the labels, an
 
 ---
 
+## Pipeline
+
+```mermaid
+flowchart LR
+    A[IMDB reviews] --> B[Tortus widget<br/>label 200 reviews]
+    B --> C[(labeled_data.csv)]
+    C --> D[fix label typos<br/>positve → positive]
+    D --> L[LSTM<br/>overfits on 160 rows]
+    D --> R[TF-IDF + LogReg<br/>5-fold CV]
+    D --> M[majority class floor]
+    style B fill:#6a3fb5,color:#fff
+```
+
+---
+
 ## Project Structure
 
 ```
